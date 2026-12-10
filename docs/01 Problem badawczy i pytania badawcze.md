@@ -48,17 +48,17 @@ Rzeczywiste tempo formatu liczy się tym samym wzorem z wartości zmierzonych. �
 
 ## C. Pytania badawcze
 
-Główne pytanie brzmi: czy zawartość dodatku pozwala przewidzieć średnią długość gry w formacie lepiej niż średnie historyczne?
+Główne pytanie brzmi: czy zawartość dodatku pozwala przewidzieć średnią długość gry w formacie lepiej niż średnia historyczna i prosta reguła oparta na jednej statystyce opisującej zawartość dodatku?
 
-- **RQ1.** Czy model oparty na cechach kart znanych przed premierą przewiduje średnią liczbę tur w formacie z istotnie mniejszym MAE niż baseline'y niekorzystające z zawartości dodatku (walidacja leave-one-set-out)?
+- **RQ1.** Czy model oparty na cechach kart znanych przed premierą przewiduje średnią liczbę tur w formacie z istotnie mniejszym MAE niż średnia historyczna (B0) i heurystyka oparta na udziale tanich stworzeń wśród commonów (B1) (walidacja leave-one-set-out)?
 
 - **RQ2.** Czy dodanie przedpremierowych ocen ekspertów zmniejsza MAE względem modelu opartego wyłącznie na cechach kart, przy porównaniu na tym samym podzbiorze dodatków?
 
-Pytania wynikają wprost z sekcji B. RQ1 sprawdza, czy X niesie informację o Y. RQ2 ocenia wartość dodatkowego źródła danych.
+Pytania wynikają wprost z sekcji B. RQ1 sprawdza, czy X niesie informację o Y ponad to, co wynika z jednej prostej cechy. RQ2 ocenia wartość dodatkowego źródła danych.
 
 ## D. Hipotezy
 
-- **H1 (do RQ1).** Najlepszy model oparty na cechach kart osiąga MAE prognozy średniej liczby tur formatu niższe o co najmniej 15% od lepszego z baseline'ów B0 i B1 (sekcja E). Różnica jest istotna w jednostronnym teście Wilcoxona dla par, porównującym błędy na poziomie dodatku (35 par, α = 0,05).
+- **H1 (do RQ1).** Najlepszy model oparty na cechach kart osiąga MAE prognozy średniej liczby tur formatu niższe o co najmniej 15% od lepszego z baseline'ów B0 i B1 (sekcja E). Różnica jest istotna w jednostronnym teście Wilcoxona dla par, porównującym błędy modelu i baseline'u na poziomie dodatku (35 dodatków, α = 0,05).
 
 - **H2 (do RQ2).** Dodanie przedpremierowych ocen Draftsim obniża MAE o co najmniej 5% względem modelu bez ocen. Test obejmuje podzbiór 18 dodatków, dla których takie oceny są dostępne.
 
@@ -79,7 +79,7 @@ Minimalnym kryterium sukcesu jest model, który w walidacji leave-one-set-out ma
 
 - **B0:** średnia liczba tur ze wszystkich dodatków treningowych, ta sama dla każdego nowego dodatku.
 
-- **B1:** historyczna średnia liczba tur tej samej pary kolorów w dodatkach treningowych; prognoza formatu to średnia z par. Sprawdza, czy sam kolor przewiduje tempo.
+- **B1:** heurystyka jednej cechy. Prosta regresja liniowa średniej liczby tur formatu względem udziału commonowych stworzeń o koszcie many 1 lub 2 (liczba takich kart podzielona przez liczbę wszystkich commonów dodatku), dopasowywana w każdej iteracji leave-one-set-out na dodatkach treningowych. Cecha została wybrana z góry na podstawie wiedzy domenowej, a nie po sprawdzeniu jej korelacji z tempem. Sprawdza, czy pełny model daje coś ponad prostą regułę, którą gracz oceni na oko po przejrzeniu listy kart.
 
 **Procedura walidacji:**
 
