@@ -36,7 +36,7 @@ Metryki pomocnicze (MAE par, RMSE, korelacja Spearmana - hierarchia archetypow w
 
 ## B. Opis i uzasadnienie zbioru danych
 
-Analiza łączy trzy źródła: 17Lands dostarcza zmienną celu, Scryfall cechy kart, a Draftsim oceny ekspertów do RQ2. Lista dodatków i reguły ich wyboru są w dokumencie [Dodatki w analizie](https://claude.ai/artifact/TdKC5bzbG1FLPsWYDTUsfj).
+Analiza łączy trzy źródła: 17Lands dostarcza zmienną celu, Scryfall cechy kart, a Draftsim oceny ekspertów do RQ2. Lista dodatków i reguły ich wyboru są w dokumencie [Dodatki w analizie](dodatki-w-analizie.md).
 
 **Źródła danych**
 
