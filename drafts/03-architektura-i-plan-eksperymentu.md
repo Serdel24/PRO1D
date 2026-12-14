@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | (s,p) | para (dodatek s, para kolorów p), do 10 na dodatek | 17Lands game data |
 | Y(s,p) | średnia `num_turns` z gier, w których `main_colors` = p, przy filtrze `event_type` = Premier Draft; pary z mniej niż 1000 gier są pomijane | 17Lands game data |
-| Y(s), tempo formatu | nieważona średnia Y(s,p) po parach dodatku, liczona tym samym wzorem dla prognozy i dla wartości zmierzonej | średnia z Y(s,p) |
+| Y(s), tempo formatu | nieważona średnia Y(s,p) po parach dodatku, liczona tym samym wzorem dla prognozy, dla wartości zmierzonej i dla baseline'ów B0/B1; średnia liczba tur ze wszystkich gier dodatku jest tylko metryką pomocniczą (sekcja E) | średnia z Y(s,p) |
 | X(s,p) | wektor cech puli kart pary (krzywa many, stworzenia, słowa kluczowe, removal, signpost) | Scryfall |
 | X(ekspert) | zagregowane oceny Draftsim ze snapshotu sprzed premiery | Internet Archive |
 | Zmienna sterowana | wariant modelu: B0, B1, model klasyczny, model docelowy, model docelowy + X(ekspert) | — |
@@ -190,8 +190,9 @@ Część różnicy między testem czasowym a leave-one-set-out może jednak wyni
 | MAE par \[tury\] | średnia po parach z \|Ŷ(s,p) − Y(s,p)\| | pomocnicza, tylko dla elastic net i LightGBM, bo B0 i B1 nie prognozują par |
 | RMSE tempa formatu \[tury\] | pierwiastek ze średniej po dodatkach z (Ŷ(s) − Y(s))² | pomocnicza, mocniej karze pojedyncze duże pomyłki |
 | Korelacja Spearmana w obrębie dodatku | korelacja rang Ŷ(s,p) i Y(s,p) w dodatku, uśredniona po dodatkach | pomocnicza, czy model dobrze porządkuje archetypy od najszybszego do najwolniejszego |
+| Średnia ze wszystkich gier (sanity check) | Y_all(s): średnia `num_turns` ze wszystkich gier Premier Draft dodatku, bez podziału na pary kolorów; raportowana obok Y(s) razem z różnicą Y_all(s) − Y(s) | pomocnicza, nie rozstrzyga hipotez; pokazuje, jak daleko cel prognozy leży od rzeczywistego tempa rozegranych partii |
 
-MAE jest metryką główną, bo jest wyrażona w turach i da się ją wprost zinterpretować, a przy około 30 dodatkach jest mniej wrażliwa niż RMSE na jeden nietypowy dodatek. Oprócz średnich raportowany jest błąd każdego modelu na każdym dodatku.
+MAE jest metryką główną, bo jest wyrażona w turach i da się ją wprost zinterpretować, a przy około 30 dodatkach jest mniej wrażliwa niż RMSE na jeden nietypowy dodatek. Oprócz średnich raportowany jest błąd każdego modelu na każdym dodatku. Średnia ze wszystkich gier odpowiada na inne pytanie („jakie było rzeczywiste tempo rozegranych partii”), więc nie jest punktem odniesienia dla hipotez: wszystkie modele, w tym B0 i B1, są uczone i oceniane na Y(s), czyli średniej po parach.
 
 **Porównania statystyczne**
 
@@ -203,6 +204,7 @@ MAE jest metryką główną, bo jest wyrażona w turach i da się ją wprost zin
 | Ablacja grup cech | różnica MAE względem pełnego LightGBM | eksploracyjne |
 | Bez HBG, SIR, PIO, MH3 | powtórzenie porównania z H1 | kontrola odporności wniosku |
 | Test czasowy | powtórzenie porównania z H1 oraz dwustronny test Wilcoxona dla błędów LightGBM w teście czasowym i w leave-one-set-out na tych samych dodatkach | kontrola odporności wniosku |
+| Ocena względem średniej ze wszystkich gier | MAE prognoz Ŷ(s) LightGBM i lepszego z B0/B1 względem Y_all(s) | analiza wrażliwości: czy przewaga modelu utrzymuje się wobec rzeczywistego tempa rozegranych partii |
 
 Test Wilcoxona jest zalecany do porównywania dwóch modeli na wielu zbiorach danych, bo nie zakłada normalnego rozkładu różnic \[6\]. Tutaj zbiorem jest dodatek, a błędy dwóch modeli na tym samym dodatku tworzą parę. Obie hipotezy są testowane wyłącznie na LightGBM, wskazanym z góry jako model docelowy, a nie na „LightGBM lub elastic net”. Gdyby wystarczyło, że którykolwiek z dwóch modeli pokona modele bazowe, byłyby dwie szanse na przypadkowo istotny wynik i potrzebna byłaby poprawka na wielokrotne testowanie (np. Holma). Przy jednym teście na hipotezę taka poprawka nie jest potrzebna. Pozostałe porównania są eksploracyjne: dla każdego podawana jest różnica MAE, liczba dodatków, na których model był lepszy, oraz wykres różnic błędów na poszczególnych dodatkach. Nie służą one do potwierdzania hipotez.
 

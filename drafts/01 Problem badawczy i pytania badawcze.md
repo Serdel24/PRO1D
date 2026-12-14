@@ -40,7 +40,7 @@ Dane o kartach pochodzą ze Scryfall: koszt many, typ, siła i wytrzymałość, 
 
 $$\widehat{T}_{s} = \frac{1}{\left| P_{s} \right|} \sum_{p \in P_{s}} \widehat{T}_{s,p}$$
 
-Rzeczywiste tempo formatu liczy się tym samym wzorem z wartości zmierzonych. Średnia bez wag sprawia, że prognoza nie zależy od popularności archetypów, nieznanej przed premierą. Pomijane są pary z liczbą gier poniżej progu (wstępnie 1000).
+Rzeczywiste tempo formatu liczy się tym samym wzorem z wartości zmierzonych. Średnia bez wag sprawia, że prognoza nie zależy od popularności archetypów, nieznanej przed premierą. Pomijane są pary z liczbą gier poniżej progu (wstępnie 1000). Średnia liczba tur ze wszystkich gier dodatku, bez podziału na pary kolorów, opisuje inną wielkość, czyli rzeczywiste tempo rozegranych partii, dlatego służy tylko jako metryka pomocnicza (sanity check). Etykieta Y, baseline'y i metryka błędu liczą tę samą średnią po parach.
 
 **Ograniczenia (Z).** Model korzysta wyłącznie z informacji dostępnych przed premierą. Ewaluacja odbywa się metodą leave-one-set-out, a obliczenia mieszczą się w zasobach Google Colab. Dodatki, których archetypy nie opierają się na parach kolorów, są wykluczane i opisane jako ograniczenie pracy.
 
@@ -77,7 +77,7 @@ Minimalnym kryterium sukcesu jest model, który w walidacji leave-one-set-out ma
 
 **Baseline'y:**
 
-- **B0:** średnia liczba tur ze wszystkich dodatków treningowych, ta sama dla każdego nowego dodatku.
+- **B0:** średnia tempa formatu Y (średnia po parach, jak w sekcji B) ze wszystkich dodatków treningowych, ta sama dla każdego nowego dodatku.
 
 - **B1:** heurystyka jednej cechy. Prosta regresja liniowa średniej liczby tur formatu względem udziału commonowych stworzeń o koszcie many 1 lub 2 (liczba takich kart podzielona przez liczbę wszystkich commonów dodatku), dopasowywana w każdej iteracji leave-one-set-out na dodatkach treningowych. Cecha została wybrana z góry na podstawie wiedzy domenowej, a nie po sprawdzeniu jej korelacji z tempem. Sprawdza, czy pełny model daje coś ponad prostą regułę, którą gracz oceni na oko po przejrzeniu listy kart.
 
