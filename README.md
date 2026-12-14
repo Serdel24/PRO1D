@@ -93,7 +93,7 @@ Każde uruchomienie tworzy katalog `reports/runs/<RRRR-MM-DD_HHMMSS>_<nazwa>/`:
 | `predictions_pairs.csv` | prognozy par (tylko modele na poziomie par) |
 | `metrics.json` | MAE i RMSE tempa formatu, MAE względem Y_all; dla modeli par także MAE par i średnia korelacja Spearmana w dodatku |
 
-Wartości odniesienia: średnie tempo dodatków mieści się w przybliżeniu w przedziale 8,3–10 tur, więc wynik ocenia się przez porównanie z B0 i B1, a nie sam błąd.
+Wartości odniesienia: średnia `num_turns` ze wszystkich gier dodatku, czyli Y_all(s), mieści się w przybliżeniu w przedziale 8–10 tur. Nie jest to Y(s), czyli nieważona średnia po parach, choć można się spodziewać podobnego zakresu. Rozrzut między dodatkami jest niewielki, więc wynik ocenia się przez porównanie z B0 i B1, a nie sam błąd.
 
 ## Eksperymenty
 
