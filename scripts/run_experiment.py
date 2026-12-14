@@ -1,4 +1,4 @@
-"""Etap 4: uruchomienie eksperymentu opisanego plikiem konfiguracyjnym.
+"""Etap 3: uruchomienie eksperymentu opisanego plikiem konfiguracyjnym.
 
 Uczy model w pętli zewnętrznej (leave-one-set-out albo test czasowy), zapisuje prognozy
 i metryki w reports/runs/<data>_<nazwa>/ razem z kopią konfiguracji i hashem commita.
@@ -23,27 +23,14 @@ from src.utils.seed import set_seed
 from src.utils.tracking import save_metrics, start_run
 
 
-def load_data(cfg: dict) -> dict:
+def load_data(cfg: dict) -> pd.DataFrame:
     proc = resolve(cfg["paths"]["processed"])
     codes = [s.code for s in select_subset(load_sets(cfg), cfg)]
     sets = pd.read_csv(proc / "targets_sets.csv")
     meta_path = proc / "sets.csv"
     if meta_path.exists():
         sets = sets.merge(pd.read_csv(meta_path)[["set", "release_date"]], on="set", how="left")
-    sets = sets[sets["set"].isin(codes)].reset_index(drop=True)
-    data = {"sets": sets, "feature_cols": []}
-
-    if cfg.get("features") == "sets":
-        f = pd.read_parquet(proc / "features_sets.parquet")
-        data["sets"] = sets.merge(f, on="set", how="left")
-        data["feature_cols"] = [cfg["model"]["params"]["feature"]]
-    elif cfg.get("features") == "pairs":
-        pairs = pd.read_csv(proc / "targets_pairs.csv")
-        pairs = pairs[pairs["included"] & pairs["set"].isin(data["sets"]["set"])]
-        f = pd.read_parquet(proc / "features_pairs.parquet")
-        data["pairs"] = pairs.merge(f, on=["set", "pair"], how="inner")
-        data["feature_cols"] = [c for c in f.columns if c not in ("set", "pair")]
-    return data
+    return sets[sets["set"].isin(codes)].reset_index(drop=True)
 
 
 def main() -> None:
@@ -52,15 +39,13 @@ def main() -> None:
     cfg = load_config(ap.parse_args().config)
 
     set_seed(cfg["seed"])
-    data = load_data(cfg)
+    sets = load_data(cfg)
     model = build_model(cfg["model"], cfg["seed"])
     run_dir = start_run(cfg)
 
-    set_preds, pair_preds = run_outer_loop(model, data, cfg)
-    set_preds.to_csv(run_dir / "predictions_sets.csv", index=False)
-    if pair_preds is not None:
-        pair_preds.to_csv(run_dir / "predictions_pairs.csv", index=False)
-    metrics = summarize(set_preds, pair_preds)
+    preds = run_outer_loop(model, sets, cfg)
+    preds.to_csv(run_dir / "predictions_sets.csv", index=False)
+    metrics = summarize(preds)
     save_metrics(run_dir, metrics)
     print(json.dumps(metrics, indent=2, ensure_ascii=False))
     print(f"Wyniki: {run_dir}")

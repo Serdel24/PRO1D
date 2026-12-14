@@ -3,7 +3,6 @@
 #
 # pairs: "all10" = wszystkie 10 par dwukolorowych; inaczej jawna lista par (kolejność WUBRG).
 # flags:  atypical  -> wariant bez nietypowych dodatków (HBG, SIR, PIO, MH3)
-#         draftsim  -> dodatek ma snapshot Draftsim sprzed premiery (do uzupełnienia w zad. 6)
 # event:  nadpisuje typ wydarzenia w nazwie pliku 17Lands (domyślnie PremierDraft).
 # release_date (RRRR-MM-DD): opcjonalne ręczne nadpisanie daty, gdy Scryfall jej nie zwróci.
 # Daty premier nie są wpisywane ręcznie: pobiera je scripts/prepare_data.py ze Scryfall
@@ -42,7 +41,7 @@ sets:
   - {code: MSH, name: "Marvel Super Heroes", year: 2026, pairs: all10}
   - {code: HOB, name: "The Hobbit", year: 2026, pairs: [WU, RW, GU, BR, BG]}
   - {code: FRA, name: "Reality Fracture", year: 2026, pairs: all10}
-  - {code: TRK, name: "Star Trek", year: 2026, pairs: all10, event: PremierDraftCombined}  # event_type do sprawdzenia (zad. 5)
+  - {code: TRK, name: "Star Trek", year: 2026, pairs: all10, event: PremierDraftCombined}  # event_type do sprawdzenia przy ładowaniu danych
 
 excluded:
   - {code: SNC, reason: "archetypy trójkolorowe (rodziny)"}

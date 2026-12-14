@@ -13,5 +13,4 @@ target:
 model:
   type: b0
   params: {}
-features: none
 subset: all

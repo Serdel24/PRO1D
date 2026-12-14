@@ -3,7 +3,7 @@
 Każdy katalog uruchomienia zawiera:
   config.yaml       pełna konfiguracja (po rozwinięciu `extends`)
   run_info.json     commit, stan repozytorium, wersje bibliotek, sprzęt, czas
-  predictions.csv   prognozy dla każdego dodatku testowego
+  predictions_sets.csv  prognozy dla każdego dodatku testowego
   metrics.json      metryki zbiorcze
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 from src.config import save_config
 from src.paths import REPO_ROOT, resolve
 
-TRACKED_PACKAGES = ["numpy", "pandas", "scikit-learn", "lightgbm", "scipy", "pyyaml", "pyarrow"]
+TRACKED_PACKAGES = ["numpy", "pandas", "scikit-learn", "pyyaml"]
 
 
 def _git(*args: str) -> str | None:

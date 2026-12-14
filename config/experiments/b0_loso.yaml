@@ -4,5 +4,4 @@ name: b0_loso
 model:
   type: b0
   params: {}
-features: none
 subset: all

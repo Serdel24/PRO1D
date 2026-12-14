@@ -14,7 +14,7 @@ ALL_PAIRS = ["".join(p) for p in combinations(WUBRG, 2)]  # WU, WB, WR, WG, UB, 
 
 def normalize_colors(colors: str) -> str:
     """Sortuje litery kolorów w kolejności WUBRG, np. 'UW' -> 'WU', 'GW' -> 'WG'."""
-    # TODO (zad. 5, przy ładowaniu danych): sprawdzić na prawdziwych plikach 17Lands, czy `main_colors`
+    # TODO (przy ładowaniu danych): sprawdzić na prawdziwych plikach 17Lands, czy `main_colors`
     # ma zawsze kolejność WUBRG. Jeśli tak, normalizacja jest zbędna, ale nieszkodliwa.
     return "".join(sorted(colors, key=WUBRG.index))
 

@@ -4,5 +4,4 @@ name: b0_loso_without_atypical
 model:
   type: b0
   params: {}
-features: none
 subset: without_atypical

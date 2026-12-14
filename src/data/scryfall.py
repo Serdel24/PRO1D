@@ -1,6 +1,5 @@
 """Metadane dodatków ze Scryfall (data premiery do testu czasowego).
 
-Pełna tabela kart (cechy X) powstaje w zadaniu 6; tutaj tylko daty premier.
 Scryfall prosi o nagłówki User-Agent i Accept oraz o odstęp ok. 100 ms między zapytaniami.
 """
 from __future__ import annotations

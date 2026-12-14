@@ -1,6 +1,6 @@
 # Notatniki
 
-Notatniki służą tylko do eksploracji i wykresów (np. EDA w zadaniu 5). Nie zawierają kroków
+Notatniki służą tylko do eksploracji i wykresów (np. EDA). Nie zawierają kroków
 przetwarzania potrzebnych do wyników: wszystko, co trafia do pracy, jest w `src/` i uruchamiane
 skryptami z `scripts/`. Notatnik czyta gotowe pliki z `data/processed/` lub `reports/runs/`.
 

@@ -4,7 +4,6 @@ name: b0_temporal
 model:
   type: b0
   params: {}
-features: none
 subset: all
 evaluation:
   scheme: temporal
