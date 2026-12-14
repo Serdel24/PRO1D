@@ -76,7 +76,7 @@ python scripts/run_experiment.py --config $C
 ## Etapy potoku
 
 1. **Dane** (`src/data/download.py`): pliki gier 17Lands dla dodatków z `config/sets.yaml`; dla każdego pliku zapisywana jest data pobrania i suma SHA-256.
-2. **Przygotowanie** (`src/data/target.py`): z każdego pliku czytane są tylko 4 kolumny, porcjami. Filtr `event_type` = Premier Draft, kolory talii sprowadzone do kolejności WUBRG. Wynik: Y(s,p) z liczbą gier i błędem standardowym, pary poniżej 1000 gier oznaczone jako pominięte, Y(s) jako nieważona średnia par oraz Y_all(s) ze wszystkich gier (tylko sanity check). Daty premier pobierane ze Scryfall do testu czasowego.
+2. **Przygotowanie** (`src/data/target.py`): z każdego pliku czytane są tylko 4 kolumny, porcjami. Filtr `event_type` = Premier Draft. Wynik: Y(s,p) z liczbą gier i błędem standardowym, pary poniżej 1000 gier oznaczone jako pominięte, Y(s) jako nieważona średnia par oraz Y_all(s) ze wszystkich gier (tylko sanity check). Daty premier pobierane ze Scryfall do testu czasowego.
 3. **Cechy** (`src/features/`, zadanie 6): krzywa many, stworzenia, słowa kluczowe, usuwanie, signpost, liczone z kart w boosterach dodatku.
 4. **Model** (`src/modeling/`): B0 (średnia Y(s) dodatków treningowych), B1 (regresja liniowa Y(s) na udziale commonowych stworzeń o koszcie 1–2), LightGBM na poziomie par.
 5. **Ewaluacja** (`src/evaluation/`): ta sama pętla zewnętrzna dla wszystkich modeli: leave-one-set-out albo test czasowy (tylko wcześniejsze dodatki, co najmniej 10). Wszystko, co się dopasowuje, jest dopasowywane wewnątrz pętli.
