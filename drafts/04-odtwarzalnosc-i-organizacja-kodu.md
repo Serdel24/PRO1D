@@ -26,7 +26,7 @@ Struktura odpowiada potokowi z dokumentu 03 (sekcja C): dane → przygotowanie �
 
 | Moduł | Odpowiedzialność |
 | --- | --- |
-| `src/data/sets.py` | lista dodatków i par kolorów, normalizacja kolorów do kolejności WUBRG, wybór podzbioru |
+| `src/data/sets.py` | lista dodatków i par kolorów, wybór podzbioru |
 | `src/data/download.py` | pobieranie plików 17Lands, manifest, weryfikacja sum kontrolnych |
 | `src/data/target.py` | Y(s,p) z filtrem Premier Draft i progiem 1000 gier, Y(s) jako nieważona średnia par, Y_all(s) jako sanity check |
 | `src/features/` | cechy kart X(s,p) (zadanie 6) |
