@@ -27,9 +27,11 @@ def test_all_experiment_configs_load():
 def test_sets_file():
     cfg = load_config(ROOT / "config/base.yaml")
     sets = load_sets(cfg)
-    assert len(sets) == 33
+    codes = [s.code for s in sets]
+    assert len(codes) == len(set(codes))  # bez duplikatów; liczba dodatków nie jest zakodowana
     assert len(ALL_PAIRS) == 10
-    assert sum(len(s.pairs) for s in sets) == 305  # liczba z dokumentu „Dodatki w analizie”
+    for s in sets:
+        assert len(s.pairs) in (5, 10) and set(s.pairs) <= set(ALL_PAIRS), s.code
     cfg["subset"] = "without_atypical"
     assert {s.code for s in sets} - {s.code for s in select_subset(sets, cfg)} == {"HBG", "SIR", "MH3", "PIO"}
 

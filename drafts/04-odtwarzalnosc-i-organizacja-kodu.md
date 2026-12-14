@@ -10,7 +10,7 @@ Struktura odpowiada potokowi z dokumentu 03 (sekcja C): dane → przygotowanie �
 
 | Katalog | Zawartość | W Gicie |
 | --- | --- | --- |
-| `config/` | `base.yaml` (ścieżki, źródła, definicja Y, seed), `sets.yaml` (33 dodatki, pary, flagi), `experiments/` (plik na eksperyment) | tak |
+| `config/` | `base.yaml` (ścieżki, źródła, definicja Y, seed), `sets.yaml` (dodatki, pary, flagi), `experiments/` (plik na eksperyment) | tak |
 | `data/raw/` | surowe pliki 17Lands i Scryfall | nie, pobierane skryptem |
 | `data/processed/` | Y(s,p), Y(s), metadane dodatków, cechy | nie, odtwarzane skryptem |
 | `data/manifest/` | adres, data pobrania i SHA-256 każdego surowego pliku | tak |
