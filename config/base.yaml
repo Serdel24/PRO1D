@@ -1,0 +1,40 @@
+# Konfiguracja wspólna dla wszystkich eksperymentów.
+# Pliki w config/experiments/ dziedziczą ją przez klucz `extends`
+# i nadpisują tylko to, co się w nich zmienia.
+
+project: tempo-limited-mtg
+seed: 42
+
+# Ścieżki względem katalogu głównego repozytorium (żadnych ścieżek absolutnych w kodzie).
+paths:
+  raw_17lands: data/raw/17lands
+  raw_scryfall: data/raw/scryfall
+  processed: data/processed
+  manifest: data/manifest/17lands.csv
+  sets_file: config/sets.yaml
+  runs: reports/runs
+  models: models
+
+# Źródło zmiennej celu (17Lands, dane publiczne, CC BY 4.0).
+seventeenlands:
+  url_template: "https://data.17landscapes.com/analysis_data/game_data/game_data_public.{set}.{event}.csv.gz"
+  catalog_url: "https://www.17lands.com/api/public_datasets"
+  default_event: PremierDraft
+  columns: [expansion, event_type, main_colors, num_turns]
+  chunksize: 200000
+
+# Definicja Y (dok. 01, sekcja B; dok. 03, sekcja A).
+target:
+  event_type: PremierDraft
+  min_games_per_pair: 1000
+
+# Podzbiory dodatków (dok. „Dodatki w analizie”).
+subsets:
+  all: null                # wszystkie dodatki z config/sets.yaml
+  without_atypical: {exclude_flag: atypical}
+  with_draftsim: {require_flag: draftsim}
+
+evaluation:
+  scheme: loso             # loso | temporal
+  temporal_min_train_sets: 10
+  primary_metric: format_mae

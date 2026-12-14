@@ -1,0 +1,10 @@
+# B1: regresja liniowa Y(s) na udziale commonowych stworzeń o koszcie 1–2 wśród commonów.
+# Wymaga tabeli cech formatu (zadanie 6): data/processed/features_sets.parquet.
+extends: ../base.yaml
+name: b1_loso
+model:
+  type: b1
+  params:
+    feature: share_common_creatures_cmc_1_2
+features: sets
+subset: all

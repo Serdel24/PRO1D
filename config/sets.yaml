@@ -1,0 +1,51 @@
+# Lista dodatków w analizie (33 z 36, stan na 12.12.2026).
+# Źródło: drafts/dodatki-w-analizie.md. Kolejność jak w dokumencie (chronologiczna).
+#
+# pairs: "all10" = wszystkie 10 par dwukolorowych; inaczej jawna lista par (kolejność WUBRG).
+# flags:  atypical  -> wariant bez nietypowych dodatków (HBG, SIR, PIO, MH3)
+#         draftsim  -> dodatek ma snapshot Draftsim sprzed premiery (do uzupełnienia w zad. 6)
+# event:  nadpisuje typ wydarzenia w nazwie pliku 17Lands (domyślnie PremierDraft).
+# release_date (RRRR-MM-DD): opcjonalne ręczne nadpisanie daty, gdy Scryfall jej nie zwróci.
+# Daty premier nie są wpisywane ręcznie: pobiera je scripts/prepare_data.py ze Scryfall
+# i zapisuje w data/processed/sets.csv (potrzebne do testu czasowego).
+
+sets:
+  - {code: KHM, name: "Kaldheim", year: 2021, pairs: all10}
+  - {code: STX, name: "Strixhaven: School of Mages", year: 2021, pairs: [WB, UR, BG, RW, GU]}
+  - {code: AFR, name: "Adventures in the Forgotten Realms", year: 2021, pairs: all10}
+  - {code: MID, name: "Innistrad: Midnight Hunt", year: 2021, pairs: all10}
+  - {code: VOW, name: "Innistrad: Crimson Vow", year: 2021, pairs: all10}
+  - {code: NEO, name: "Kamigawa: Neon Dynasty", year: 2022, pairs: all10}
+  - {code: HBG, name: "Alchemy Horizons: Baldur's Gate", year: 2022, pairs: all10, flags: [atypical]}
+  - {code: DMU, name: "Dominaria United", year: 2022, pairs: all10}
+  - {code: BRO, name: "The Brothers' War", year: 2022, pairs: all10}
+  - {code: ONE, name: "Phyrexia: All Will Be One", year: 2023, pairs: all10}
+  - {code: SIR, name: "Shadows over Innistrad Remastered", year: 2023, pairs: all10, flags: [atypical]}  # liczba par do potwierdzenia
+  - {code: MOM, name: "March of the Machine", year: 2023, pairs: all10}
+  - {code: LTR, name: "The Lord of the Rings: Tales of Middle-earth", year: 2023, pairs: all10}
+  - {code: WOE, name: "Wilds of Eldraine", year: 2023, pairs: all10}
+  - {code: LCI, name: "The Lost Caverns of Ixalan", year: 2023, pairs: all10}
+  - {code: MKM, name: "Murders at Karlov Manor", year: 2024, pairs: all10}
+  - {code: OTJ, name: "Outlaws of Thunder Junction", year: 2024, pairs: all10}
+  - {code: MH3, name: "Modern Horizons 3", year: 2024, pairs: all10, flags: [atypical]}
+  - {code: BLB, name: "Bloomburrow", year: 2024, pairs: all10}
+  - {code: DSK, name: "Duskmourn: House of Horror", year: 2024, pairs: all10}
+  - {code: FDN, name: "Foundations", year: 2024, pairs: all10}
+  - {code: PIO, name: "Pioneer Masters", year: 2024, pairs: all10, flags: [atypical]}  # liczba par do potwierdzenia
+  - {code: DFT, name: "Aetherdrift", year: 2025, pairs: all10}
+  - {code: FIN, name: "Final Fantasy", year: 2025, pairs: all10}
+  - {code: EOE, name: "Edge of Eternities", year: 2025, pairs: all10}
+  - {code: TLA, name: "Avatar: The Last Airbender", year: 2025, pairs: all10}
+  - {code: ECL, name: "Lorwyn Eclipsed", year: 2026, pairs: [WU, GW, BG, UR, BR]}
+  - {code: TMT, name: "Teenage Mutant Ninja Turtles", year: 2026, pairs: [WB, RW, UR, GU, BG]}
+  - {code: SOS, name: "Secrets of Strixhaven", year: 2026, pairs: [WB, UR, BG, RW, GU]}
+  - {code: MSH, name: "Marvel Super Heroes", year: 2026, pairs: all10}
+  - {code: HOB, name: "The Hobbit", year: 2026, pairs: [WU, RW, GU, BR, BG]}
+  - {code: FRA, name: "Reality Fracture", year: 2026, pairs: all10}
+  - {code: TRK, name: "Star Trek", year: 2026, pairs: all10, event: PremierDraftCombined}  # event_type do sprawdzenia (zad. 5)
+
+excluded:
+  - {code: SNC, reason: "archetypy trójkolorowe (rodziny)"}
+  - {code: KTK, reason: "archetypy trójkolorowe (klany)"}
+  - {code: TDM, reason: "archetypy trójkolorowe (klany)"}
+  - {code: CUBE, reason: "Powered Cube: cube, nie dodatek"}

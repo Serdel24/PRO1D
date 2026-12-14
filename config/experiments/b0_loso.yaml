@@ -1,0 +1,8 @@
+# B0: średnia historyczna tempa formatu Y(s), leave-one-set-out.
+extends: ../base.yaml
+name: b0_loso
+model:
+  type: b0
+  params: {}
+features: none
+subset: all
