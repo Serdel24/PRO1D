@@ -1,0 +1,16 @@
+# Test dymny całego potoku na danych syntetycznych (scripts/make_synthetic_data.py).
+# Osobne katalogi, żeby nie mieszać ich z prawdziwymi danymi.
+extends: ../base.yaml
+name: smoke_synthetic_b0
+synthetic_n_sets: 12
+paths:
+  raw_17lands: data/synthetic/raw
+  processed: data/synthetic/processed
+  manifest: data/synthetic/manifest.csv
+  runs: data/synthetic/runs
+target:
+  min_games_per_pair: 1000
+model:
+  type: b0
+  params: {}
+subset: all

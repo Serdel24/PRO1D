@@ -1,0 +1,24 @@
+# Dane: surowe i przetworzone poza Gitem (pobierane i odtwarzane skryptami)
+data/raw/**
+!data/raw/.gitkeep
+data/processed/**
+!data/processed/.gitkeep
+data/synthetic/
+# manifest z sumami kontrolnymi JEST w repozytorium: data/manifest/
+
+# Wytrenowane modele (odtwarzalne z configu i commita)
+models/**
+!models/.gitkeep
+!models/README.md
+
+# Uruchomienia: w repo trafiają tylko te, które idą do pracy (git add -f reports/runs/<run>)
+reports/runs/**
+!reports/runs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/

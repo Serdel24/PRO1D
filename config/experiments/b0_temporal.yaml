@@ -1,0 +1,9 @@
+# B0 w teście czasowym (rolling origin): uczony tylko na wcześniejszych dodatkach.
+extends: ../base.yaml
+name: b0_temporal
+model:
+  type: b0
+  params: {}
+subset: all
+evaluation:
+  scheme: temporal

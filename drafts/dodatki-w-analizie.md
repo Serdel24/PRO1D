@@ -64,6 +64,8 @@ Do analizy wchodzą 33 z 36 dodatków z danymi Premier Draft w 17Lands (stan na 
 - [ ] Po ustaleniu liczb poprawić „35” i „350” w dok. 01, 02, 03, w kluczowych decyzjach i w notatce o ryzykach.
 - [ ] Sprawdzić, czym w TRK zestaw PremierDraftCombined różni się od zwykłego PremierDraft i jakie wartości ma w nim kolumna `event_type`.
 
+- [ ] Przy ładowaniu danych (zad. 5) sprawdzić, czy kolumna `main_colors` w 17Lands ma zawsze kolejność WUBRG (TODO w `src/data/sets.py`).
+
 ## Źródła
 
 - [Katalog publicznych danych 17Lands](https://www.17lands.com/api/public_datasets)
