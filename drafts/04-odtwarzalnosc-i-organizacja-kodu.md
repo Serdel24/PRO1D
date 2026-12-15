@@ -2,11 +2,9 @@
 
 **Temat pracy:** Wykorzystanie metod uczenia maszynowego do przewidywania tempa rozgrywki w formatach limited w grze Magic: The Gathering.
 
-**Repozytorium:** https://github.com/Serdel24/PRO1D (Git, gałąź `main`). Instrukcja instalacji i uruchomienia jest w pliku `README.md`.
-
 ## A. Struktura repozytorium i modułowość
 
-Struktura odpowiada potokowi z dokumentu 03 (sekcja C): dane → przygotowanie → model → ewaluacja. Kod jest pogrupowany według etapów potoku, a nie według numerów zadań seminarium. Repozytorium zawiera tylko to, co jest już zaimplementowane; kolejne etapy z dokumentu 03 dochodzą jako nowe moduły w tej samej strukturze.
+Potok z dokumentu 03 (sekcja C): dane → przygotowanie → model → ewaluacja.
 
 | Katalog | Zawartość | W Gicie |
 | --- | --- | --- |
@@ -22,20 +20,11 @@ Struktura odpowiada potokowi z dokumentu 03 (sekcja C): dane → przygotowanie �
 | `tests/` | testy jednostkowe (pytest) | tak |
 | `drafts/`, `docs/` | odpowiedzi na zadania seminarium (.md robocze, .docx do oddania) | tak |
 
-**Moduły i skrypty.** Logika jest w `src/`, a skrypty w `scripts/` tylko wczytują konfigurację, wywołują funkcje z `src/` i zapisują wynik. Ta sama funkcja liczy więc zmienną celu w skrypcie, w teście i w notatniku. Najważniejsze moduły:
+**Moduły i skrypty.** Logika jest w `src/`, a skrypty w `scripts/` tylko wczytują konfigurację, wywołują funkcje z `src/` i zapisują wynik. Ta sama funkcja liczy więc zmienną celu w skrypcie, w teście i w notatniku.
 
-| Moduł | Odpowiedzialność |
-| --- | --- |
-| `src/data/sets.py` | lista dodatków i par kolorów, wybór podzbioru |
-| `src/data/download.py` | pobieranie plików 17Lands, manifest, weryfikacja sum kontrolnych |
-| `src/data/target.py` | Y(s,p) z filtrem Premier Draft i progiem 1000 gier, Y(s) jako nieważona średnia par, Y_all(s) jako sanity check |
-| `src/modeling/` | B0; jedna funkcja `build_model` tworzy model z konfiguracji |
-| `src/evaluation/` | podziały leave-one-set-out i czasowe, pętla zewnętrzna wspólna dla wszystkich modeli, metryki |
-| `src/utils/` | `set_seed`, zapis uruchomień |
+**Ścieżki i przepływ danych.** Wszystkie ścieżki są w konfiguracji, względne wobec katalogu repozytorium. Każdy etap czyta tylko plik zapisany przez poprzedni, więc nie ma kroków przetwarzania wykonywanych ręcznie albo tylko w notatniku. Zasada dla notatników jest zapisana w `notebooks/README.md`: notatnik czyta gotowe tabele i rysuje wykresy, ale nie tworzy danych, z których korzysta model.
 
-**Brak ścieżek na sztywno i ukrytych zależności.** Wszystkie ścieżki są w `config/base.yaml`, względne wobec katalogu repozytorium, i zamieniane na absolutne w jednym miejscu (`src/paths.py`). Każdy etap czyta tylko plik zapisany przez poprzedni, więc nie ma kroków przetwarzania wykonywanych ręcznie albo tylko w notatniku. Zasada dla notatników jest zapisana w `notebooks/README.md`: notatnik czyta gotowe tabele i rysuje wykresy, ale nie tworzy danych, z których korzysta model.
-
-**Stan obecny.** Działa pobieranie danych, przygotowanie zmiennej celu, pętla ewaluacji (leave-one-set-out i test czasowy) oraz B0. Potok sprawdza test dymny na syntetycznych plikach w formacie 17Lands (`config/experiments/smoke_synthetic.yaml`) oraz testy jednostkowe, m.in. czy Y(s) jest średnią par, a nie gier, czy B0 w leave-one-set-out daje średnią pozostałych dodatków i czy test czasowy używa tylko wcześniejszych dodatków.
+**Stan obecny.** Działa pobieranie danych, przygotowanie zmiennej celu, pętla ewaluacji (leave-one-set-out i test czasowy) oraz B0. Potok sprawdzają test dymny na syntetycznych plikach w formacie 17Lands i testy jednostkowe.
 
 ## B. Środowisko i zależności
 
@@ -44,9 +33,9 @@ Struktura odpowiada potokowi z dokumentu 03 (sekcja C): dane → przygotowanie �
 | Python | 3.11 (sprawdzone na 3.11.18), zapisane w `pyproject.toml` |
 | Biblioteki | `requirements.txt` z dokładnymi wersjami zależności bezpośrednich (numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1, pyyaml 6.0.4, requests 2.34.2, pytest 9.2.0) i pośrednich (m.in. scipy 1.17.1, joblib 1.6.0) |
 | Instalacja | środowisko `venv`, `pip install -r requirements.txt`, `pip install -e .` |
-| Sprzęt | do uzupełnienia po wyborze komputera do obliczeń (CPU, RAM, system); GPU nie jest potrzebne, bo zbiór do modelowania ma kilkaset obserwacji (dok. 03, sekcja F). Zapasowo Google Colab. |
+| Sprzęt | Intel Core i7-7740X (4 rdzenie, 8 wątków, 4,3 GHz), 64 GB RAM, dyski SSD (ADATA SX6000PNP 477 GB, ADATA SU800 954 GB), Windows 10 Pro 22H2, 64-bit. |
 
-**Ziarno losowości.** Ziarno jest jedno, zapisane w `config/base.yaml` (`seed: 42`). Funkcja `set_seed` ustawia je dla modułu `random`, NumPy i `PYTHONHASHSEED` i zwraca generator NumPy, który jest przekazywany jawnie tam, gdzie potrzebna jest losowość (obecnie tylko generowanie danych syntetycznych do testu dymnego).
+**Ziarno losowości.** Ziarno jest jedno, zapisane w konfiguracji i ustawiane w jednym miejscu dla wszystkich bibliotek.
 
 **Determinizm.** Przygotowanie danych i B0 nie zawierają losowości, więc te same pliki wejściowe dają ten sam wynik. Model z losowością dostanie ziarno z konfiguracji, a jego determinizm zostanie sprawdzony testem. Wyniki obliczeń zmiennoprzecinkowych mogą się różnić na dalszych miejscach po przecinku między procesorami i wersjami bibliotek, dlatego każde uruchomienie zapisuje wersje bibliotek i platformę.
 
@@ -54,12 +43,12 @@ Struktura odpowiada potokowi z dokumentu 03 (sekcja C): dane → przygotowanie �
 
 | Źródło | Ryzyko | Zabezpieczenie |
 | --- | --- | --- |
-| 17Lands (pliki gier, CC BY 4.0) | zmiana adresów (zdarzyło się już raz) albo podmiana pliku przez dostawcę | adres w konfiguracji; manifest z datą pobrania i SHA-256 każdego pliku; polecenie `--verify` sprawdza, czy lokalne pliki są tymi samymi, z których powstały wyniki; zagregowana tabela Y wystarcza do dalszej pracy |
+| 17Lands (pliki gier) | zmiana adresów (zdarzyło się już raz) albo podmiana pliku przez dostawcę | adres w konfiguracji; manifest z datą pobrania i SHA-256 każdego pliku; polecenie `--verify` sprawdza, czy lokalne pliki są tymi samymi, z których powstały wyniki; zagregowana tabela Y wystarcza do dalszej pracy |
 | Scryfall (daty premier, później karty) | zmiany danych kart po premierze | data pobrania zapisywana przy danych; daty premier można nadpisać w `config/sets.yaml` |
 
 ## C. Kontrola wersji i śledzenie eksperymentów
 
-**Commity.** Jeden commit to jedna logiczna zmiana opisana po polsku (np. „Dodaj zmienną celu Y(s,p) z progiem 1000 gier”). Zmiany trafiają przez pull requesty do gałęzi `main`, więc historia pokazuje, kiedy i dlaczego zmieniła się metoda.
+**Commity.** Commity mają opisowe komunikaty po polsku, a większe zmiany metody (np. definicja Y, nowy model, nowy wariant eksperymentu) trafiają do osobnych commitów. Zmiany trafiają przez pull requesty do gałęzi `main`, więc historia pokazuje, kiedy i dlaczego zmieniła się metoda.
 
 **Tagi.** Tag `zadanie-NN` oznacza stan oddany jako zadanie. Osobny tag dostaje każdy stan kodu, z którego pochodzi wynik cytowany w pracy, oraz każda decyzja, która według dokumentu 03 (sekcja E) ma zapaść przed treningiem modeli. Tagi pozwalają wykazać, że decyzje zapadły przed zobaczeniem wyników.
 
@@ -69,27 +58,16 @@ Struktura odpowiada potokowi z dokumentu 03 (sekcja C): dane → przygotowanie �
 | --- | --- |
 | `config.yaml` | pełna konfiguracja po rozwinięciu dziedziczenia |
 | `run_info.json` | hash commita, gałąź, tag, flaga `dirty`, wersje Pythona i bibliotek, platforma |
-| `predictions_sets.csv`, `predictions_pairs.csv` | prognoza i błąd dla każdego dodatku testowego (i każdej pary) |
-| `metrics.json` | MAE i RMSE tempa formatu, MAE względem Y_all, dla modeli par MAE par i korelacja Spearmana |
+| `predictions_sets.csv` | prognoza i błąd dla każdego dodatku testowego |
+| `metrics.json` | MAE i RMSE tempa formatu, MAE względem Y_all |
 
-Flaga `dirty` jest ustawiana, gdy w kodzie lub konfiguracji są niezacommitowane zmiany. Do pracy trafiają tylko uruchomienia z `dirty: false`, więc każdy wynik da się odtworzyć poleceniem `git checkout <commit>` i ponownym uruchomieniem z zapisanym plikiem `config.yaml`. Skrypt `summarize_runs.py` zbiera wszystkie uruchomienia w jedną tabelę (nazwa, model, podzbiór, schemat ewaluacji, commit, metryki). Tabela pokazuje też, ile wariantów sprawdzono przed podaniem wyniku, czego wymaga dokument 03 (sekcja E, ochrona przed zawyżeniem wyników). Uruchomienia cytowane w pracy są dodawane do repozytorium jawnie, a pozostałe zostają lokalnie.
-
-Zamiast narzędzia typu MLflow wybrałem zapis do plików. Przy kilkudziesięciu uruchomieniach i jednej osobie wystarcza, a wyniki leżą obok kodu w tym samym repozytorium i promotor może je przejrzeć bez dodatkowej usługi.
+Flaga `dirty` jest ustawiana, gdy w kodzie lub konfiguracji są niezacommitowane zmiany. Do pracy trafiają tylko uruchomienia z `dirty: false`, więc każdy wynik da się odtworzyć poleceniem `git checkout <commit>` i ponownym uruchomieniem z zapisanym plikiem `config.yaml`. Skrypt `summarize_runs.py` zbiera wszystkie uruchomienia w jedną tabelę (nazwa, model, podzbiór, schemat ewaluacji, commit, metryki). Tabela pokazuje też, ile wariantów sprawdzono przed podaniem wyniku. Uruchomienia cytowane w pracy są dodawane do repozytorium jawnie, a pozostałe zostają lokalnie.
 
 ## D. Konfiguracja i zarządzanie eksperymentami
 
-Konfiguracja jest w plikach YAML. Plik `config/base.yaml` zawiera elementy stałe z dokumentu 03 (sekcja C): ścieżki, definicję Y (typ wydarzenia, próg 1000 gier), seed, schemat ewaluacji. Plik w `config/experiments/` zaczyna się od `extends: ../base.yaml` i zawiera tylko elementy zmienne: model z parametrami, podzbiór dodatków i ewentualnie schemat ewaluacji. Lista dodatków z parami i flagą `atypical` (HBG, SIR, PIO, MH3) jest w osobnym pliku `config/sets.yaml`, więc podzbiory z dokumentu 03 wybiera się nazwą (`all`, `without_atypical`).
+Konfiguracja jest w plikach YAML. Plik bazowy zawiera elementy stałe z dokumentu 03 (sekcja C): ścieżki, definicję Y (typ wydarzenia, próg 1000 gier), seed, schemat ewaluacji. Każdy eksperyment ma osobny plik, który dziedziczy konfigurację bazową i zawiera tylko elementy zmienne: model z parametrami, podzbiór dodatków i ewentualnie schemat ewaluacji. Lista dodatków z parami i oznaczeniem dodatków nietypowych (HBG, SIR, PIO, MH3) jest w osobnym pliku, więc podzbiory z dokumentu 03 wybiera się nazwą.
 
-| Wymaganie | Realizacja |
-| --- | --- |
-| Brak ręcznej zmiany parametrów w skryptach | skrypty przyjmują tylko `--config`; parametry modelu są w YAML |
-| Oddzielenie parametrów od logiki | `build_model` tworzy model z sekcji `model` konfiguracji; kod modelu nie zawiera wartości parametrów |
-| Systematyczna zmiana parametrów | każdy wariant to osobny plik YAML zapisany przed uruchomieniem; parametry modelu są w sekcji `model.params` |
-| Kontrolowane porównanie modeli | jedna funkcja `run_outer_loop` dla wszystkich modeli: te same podziały, ta sama definicja Y(s), te same metryki |
-| Powtarzalne ponowne uruchomienia | ten sam plik konfiguracyjny i commit dają ten sam wynik (seed, determinizm, manifest danych) |
-| Skalowanie projektu eksperymentu | nowy wariant (np. inny podzbiór dodatków, test czasowy) to nowy plik YAML, bez zmian w kodzie |
-
-Przykład: B0 w analizie głównej, w wariancie bez nietypowych dodatków i w teście czasowym to trzy pliki różniące się jedną linią (`subset` albo `evaluation.scheme`).
+Skrypty przyjmują tylko ścieżkę do pliku konfiguracyjnego. Model powstaje z konfiguracji, a wszystkie modele mają te same podziały, tę samą definicję Y(s) i te same metryki.
 
 Wybrałem YAML zamiast samych argumentów wiersza poleceń, bo konfiguracja eksperymentu ma wiele wartości (ścieżki, definicja Y, model, podzbiór, schemat ewaluacji), a plik można zapisać razem z wynikiem i porównać poleceniem `git diff`.
 
@@ -98,5 +76,3 @@ Wybrałem YAML zamiast samych argumentów wiersza poleceń, bo konfiguracja eksp
 `README.md` opisuje cel i pytania badawcze, strukturę repozytorium, instalację, uruchomienie kolejnych etapów (pobranie danych, przygotowanie, eksperyment, zestawienie), etapy potoku, oczekiwane pliki wynikowe, listę eksperymentów z ich stanem, zasady odtwarzalności oraz miejsce na opis sprzętu. Każdy skrypt ma opis użycia dostępny przez `--help`, a każdy moduł w `src/` ma opis tego, co liczy i w którym miejscu dokumentu 01 lub 03 jest zdefiniowana ta wielkość.
 
 Ścieżka dla czytelnika, który chce odtworzyć wynik: instalacja według README → `pytest` → test dymny na danych syntetycznych → pobranie danych → przygotowanie → uruchomienie `config/experiments/b0_loso.yaml`.
-
-**Do uzupełnienia:** parametry komputera, na którym będą liczone eksperymenty (sekcja B i README).
