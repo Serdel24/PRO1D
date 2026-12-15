@@ -37,3 +37,10 @@ evaluation:
   scheme: loso             # loso | temporal
   temporal_min_train_sets: 10
   primary_metric: format_mae
+
+# EDA (zadanie 5): tabele kontroli jakości i wykresy; małe pliki, trafiają do repozytorium.
+eda:
+  tables: reports/eda
+  figures: reports/figures/eda
+  draws_sample_rows: 50000   # próbka do sprawdzenia definicji num_turns (kolumny drawn_*)
+  early_weeks: 2             # „początek formatu” przy porównaniu tempa w czasie życia formatu

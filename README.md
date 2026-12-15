@@ -24,6 +24,7 @@ data/
   manifest/17lands.csv   adres, data pobrania i SHA-256 każdego surowego pliku (w Gicie)
 src/                     moduły wielokrotnego użytku, bez ścieżek i parametrów na sztywno
   data/                  lista dodatków, pobieranie, zmienna celu, metadane Scryfall
+  features/              wstępne cechy kart do EDA (pełne cechy: zadanie 6)
   modeling/              B0
   evaluation/            podziały LOSO i czasowe, pętla zewnętrzna, metryki
   utils/                 set_seed, zapis uruchomień
@@ -31,6 +32,7 @@ scripts/                 cienkie punkty wejścia, każdy z argumentem --config
 notebooks/               tylko eksploracja i wykresy (zasady w notebooks/README.md)
 models/                  lokalne kopie modeli (poza Gitem; model odtwarza się z configu i commita)
 reports/runs/            wyniki uruchomień: config, commit, prognozy, metryki
+reports/eda/             tabele i podsumowanie EDA (w Gicie)
 reports/figures/         wykresy do pracy
 tests/                   testy jednostkowe (pytest)
 drafts/, docs/           odpowiedzi na zadania seminarium (.md robocze, .docx do oddania)
@@ -59,6 +61,14 @@ Każdy etap to jedno polecenie z plikiem konfiguracyjnym. Etap zapisuje wynik do
 | 2. Przygotowanie | `python scripts/prepare_data.py --config config/base.yaml` | `data/processed/targets_pairs.csv`, `targets_sets.csv`, `sets.csv` |
 | 3. Eksperyment | `python scripts/run_experiment.py --config config/experiments/b0_loso.yaml` | `reports/runs/<data>_<nazwa>/` |
 | 4. Zestawienie | `python scripts/summarize_runs.py --config config/base.yaml` | tabela wszystkich uruchomień z commitami i metrykami |
+
+**EDA (zadanie 5).** Po etapach 1 i 2:
+
+| Krok | Polecenie | Wynik |
+| --- | --- | --- |
+| Kontrola jakości | `python scripts/audit_data.py --config config/base.yaml` | `reports/eda/audit_*.csv` (struktura, braki, duplikaty, rozkład `num_turns` w przekrojach) |
+| Karty | `python scripts/fetch_cards.py --config config/base.yaml` | `data/raw/scryfall/cards_<SET>.json`, `reports/eda/card_*_stats.csv` (wstępne cechy puli par) |
+| Analiza | `python scripts/eda.py --config config/base.yaml` | `reports/eda/summary.md`, `reports/eda/eda_*.csv`, wykresy w `reports/figures/eda/` |
 
 Sprawdzenie, czy lokalne pliki są tymi samymi, z których powstały wyniki: `python scripts/download_data.py --config config/base.yaml --verify`.
 

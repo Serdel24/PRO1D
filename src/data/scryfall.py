@@ -28,3 +28,23 @@ def fetch_set_metadata(sets: list[MagicSet], delay: float = 0.1) -> pd.DataFrame
                          "set_type": None, "card_count": None})
         time.sleep(delay)
     return pd.DataFrame(rows)
+
+
+SEARCH = "https://api.scryfall.com/cards/search"
+
+
+def fetch_set_cards(code: str, delay: float = 0.1) -> list[dict]:
+    """Wszystkie karty dodatku (bez dodatkowych arkuszy, które mają w Scryfall osobne kody).
+    Zwraca surowe obiekty JSON; filtr kart z boosterów robi src/features/basic.py."""
+    cards, url = [], SEARCH
+    params = {"q": f"e:{code.lower()}", "unique": "cards", "order": "set"}
+    while url:
+        r = requests.get(url, params=params, headers=HEADERS, timeout=30)
+        if r.status_code == 404:  # brak kart (np. kod nieznany w Scryfall)
+            return []
+        r.raise_for_status()
+        page = r.json()
+        cards.extend(page["data"])
+        url, params = (page.get("next_page"), None) if page.get("has_more") else (None, None)
+        time.sleep(delay)
+    return cards
