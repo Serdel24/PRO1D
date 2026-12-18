@@ -48,6 +48,7 @@ def main() -> None:
         tables.append(t)
         pstats.append(pair_stats(t, list(s.pairs)))
         sstats.append({"set": s.code, "n_cards": len(t), "n_booster": int(t["booster"].sum()),
+                       "booster_flag_missing": not t["booster"].any(),
                        "n_booster_commons": int((t["booster"] & (t["rarity"] == "common")).sum()),
                        "b1_cheap_common_creatures": b1_feature(t)})
         print(f"{s.code}: {len(t)} kart, {int(t['booster'].sum())} z boosterów")

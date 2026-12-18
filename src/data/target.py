@@ -12,15 +12,20 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.data.io import read_game_csv, read_header
 from src.data.sets import MagicSet, normalize_colors
 
 
-def aggregate_games(path: Path, event_type: str, columns: list[str], chunksize: int) -> pd.DataFrame:
+def aggregate_games(path: Path, event_type: str, columns: list[str], chunksize: int) -> pd.DataFrame | None:
     """Czyta plik gier porcjami (tylko potrzebne kolumny) i zwraca sumy na `main_colors`:
     liczba gier, suma i suma kwadratów `num_turns`. Dzięki temu plik o setkach tysięcy wierszy
-    i ~1500 kolumnach nie musi się mieścić w pamięci."""
+    i ~1500 kolumnach nie musi się mieścić w pamięci.
+    Zwraca None, jeśli w pliku brakuje którejś z kolumn (np. `main_colors` w starszym formacie)."""
+    if missing := [c for c in columns if c not in read_header(path)]:
+        print(f"{path.name}: brak kolumn {missing}")
+        return None
     parts = []
-    reader = pd.read_csv(path, usecols=columns, chunksize=chunksize,
+    reader = read_game_csv(path, usecols=columns, chunksize=chunksize,
                          dtype={"main_colors": "string", "event_type": "string"})
     for chunk in reader:
         chunk = chunk[chunk["event_type"] == event_type].dropna(subset=["main_colors", "num_turns"])

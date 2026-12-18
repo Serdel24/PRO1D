@@ -90,7 +90,7 @@ def main() -> None:
     rep.kv("dodatki z danymi", f"{len(present)} z {len(order)}")
     rep.kv("gry (wiersze) łącznie", int(checks["rows_total"].sum()))
     rep.kv("gry po filtrze typu wydarzenia", int(checks["rows_event"].sum()))
-    rep.table(structure[["set", "n_columns", "n_game_columns", "n_deck_columns", "n_drawn_columns",
+    rep.table(structure[["set", "tar_gz", "has_main_colors", "n_columns", "n_game_columns", "n_deck_columns", "n_drawn_columns",
                          "draft_time_min", "draft_time_max", "event_types", "missing_game_columns"]])
     rep.table(checks)
     miss = missing.groupby("column").agg(max_share=("share_missing", "max"),
@@ -110,7 +110,8 @@ def main() -> None:
 
     # --- num_turns na poziomie gier -------------------------------------------------------
     rep.h("B. Rozkład num_turns (gry)")
-    games = mc.groupby(["set", "num_turns"])["n"].sum().reset_index()
+    # Wszystkie gry: przekrój on_play jest w każdym formacie pliku (main_colors nie zawsze).
+    games = counts[counts["dim"] == "on_play"].groupby(["set", "num_turns"])["n"].sum().reset_index()
     g_stats = counts_summary(games, ["set"])
     short = games[games["num_turns"] <= 3].groupby("set")["n"].sum() / games.groupby("set")["n"].sum()
     long_ = games[games["num_turns"] >= 20].groupby("set")["n"].sum() / games.groupby("set")["n"].sum()

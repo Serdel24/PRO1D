@@ -41,6 +41,9 @@ def main() -> None:
             continue
         event_type = s.event or tg["event_type"]
         sums = aggregate_games(path, event_type, tl["columns"], tl["chunksize"])
+        if sums is None:
+            print(f"{s.code}: pomijam (inny format pliku, zob. reports/eda/audit_structure.csv)")
+            continue
         pairs, all_games = pair_targets(sums, s, tg["min_games_per_pair"])
         pair_tables.append(pairs)
         all_rows.append(all_games)

@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.data.io import read_game_csv, read_header, is_tar_gz
 from src.data.sets import WUBRG
 
 # Kolumny opisu gry w plikach 17Lands; czytane są tylko te, które są w nagłówku pliku.
@@ -51,10 +52,6 @@ def is_wubrg_ordered(colors: str) -> bool:
     return idx == sorted(idx)
 
 
-def read_header(path: Path) -> list[str]:
-    return list(pd.read_csv(path, nrows=0).columns)
-
-
 def audit_file(path: Path, set_code: str, event_type: str, chunksize: int) -> dict[str, pd.DataFrame]:
     header = read_header(path)
     cols = [c for c in GAME_COLUMNS if c in header]
@@ -70,7 +67,7 @@ def audit_file(path: Path, set_code: str, event_type: str, chunksize: int) -> di
     key_hashes, row_hashes = [], []
     tmin, tmax = None, None
 
-    reader = pd.read_csv(path, usecols=cols, chunksize=chunksize, dtype="string")
+    reader = read_game_csv(path, usecols=cols, chunksize=chunksize, dtype="string")
     for chunk in reader:
         n_rows += len(chunk)
         missing.update(chunk.isna().sum().to_dict())
@@ -90,8 +87,8 @@ def audit_file(path: Path, set_code: str, event_type: str, chunksize: int) -> di
             if b in ch:
                 ch[b] = _bool(ch[b])
                 invalid[f"{b}_not_bool"] += int((~ch[b].isin(["True", "False"]) & ch[b].notna()).sum())
-        mc = ch["main_colors"].fillna("")
-        color_strings.update(mc.value_counts().to_dict())
+        if "main_colors" in ch:
+            color_strings.update(ch["main_colors"].fillna("").value_counts().to_dict())
         if "splash_colors" in ch:
             ch["has_splash"] = ch["splash_colors"].fillna("").str.len().gt(0).map({True: "True", False: "False"})
         if "draft_time" in ch:
@@ -132,6 +129,7 @@ def audit_file(path: Path, set_code: str, event_type: str, chunksize: int) -> di
     }
     structure = {
         "set": set_code, "file": path.name, "event_filter": event_type,
+        "tar_gz": is_tar_gz(path), "has_main_colors": "main_colors" in header,
         "n_columns": len(header), "n_game_columns": len(cols),
         **{f"n_{p.rstrip('_')}_columns": sum(h.startswith(p) for h in header) for p in CARD_PREFIXES},
         "draft_time_min": None if tmin is None else str(tmin),
@@ -163,7 +161,7 @@ def turns_vs_draws(path: Path, set_code: str, event_type: str, nrows: int) -> pd
     base = [c for c in ["event_type", "on_play", "num_turns", "num_mulligans"] if c in header]
     if not drawn or "num_turns" not in base:
         return pd.DataFrame()
-    df = pd.read_csv(path, usecols=base + drawn + hand, nrows=nrows, low_memory=False)
+    df = read_game_csv(path, usecols=base + drawn + hand, nrows=nrows, low_memory=False)
     df = df[df["event_type"].astype(str) == event_type]
     out = pd.DataFrame({
         "on_play": _bool(df["on_play"]) if "on_play" in df else "<NA>",

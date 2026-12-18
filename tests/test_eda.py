@@ -74,3 +74,32 @@ def test_card_features():
     assert np.isclose(b1_feature(t), 2 / 3)
     ps = pair_stats(t, ["WU"]).iloc[0]
     assert ps["n_commons"] == 2 and ps["creature_share"] == 0.5 and ps["removal_share"] == 0.5
+
+
+def test_card_features_without_booster_flag():
+    cards = [{"name": "a", "rarity": "common", "booster": False, "colors": ["W"], "cmc": 2.0,
+              "type_line": "Creature — Human", "power": "2", "toughness": "2"},
+             {"name": "b", "rarity": "rare", "booster": False, "colors": ["U"], "cmc": 3.0,
+              "type_line": "Instant"}]
+    t = card_table(cards, "SIR")
+    ps = pair_stats(t, ["WU", "BR"]).set_index("pair")
+    assert ps.loc["WU", "n_commons"] == 1 and ps.loc["BR", "n_commons"] == 0
+    assert b1_feature(t) == 1.0
+
+
+def test_tar_gz_old_format(tmp_path):
+    import tarfile
+
+    from src.data.io import is_tar_gz, read_header
+    from src.data.target import aggregate_games
+    csv = tmp_path / "game_data_public.OLD.PremierDraft.csv"
+    pd.DataFrame({"expansion": "OLD", "event_type": "PremierDraft", "on_play": [True, False],
+                  "num_turns": [8, 9], "won": [True, False], "deck_X": 1}).to_csv(csv, index=False)
+    path = tmp_path / "g.csv.gz"
+    with tarfile.open(path, "w:gz") as t:
+        t.add(csv, arcname=csv.name)
+    assert is_tar_gz(path) and read_header(path)[0] == "expansion"
+    assert aggregate_games(path, "PremierDraft", ["expansion", "event_type", "main_colors", "num_turns"], 10) is None
+    r = audit_file(path, "OLD", "PremierDraft", chunksize=1)
+    s = r["structure"].iloc[0]
+    assert s["tar_gz"] and not s["has_main_colors"] and r["checks"].iloc[0]["rows_event"] == 2

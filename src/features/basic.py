@@ -73,12 +73,19 @@ def _pool_stats(pool: pd.DataFrame) -> dict:
     }
 
 
+def in_boosters(cards: pd.DataFrame) -> pd.Series:
+    """Karty z boosterów. Dodatki tylko na Arenę (np. SIR) mogą nie mieć w Scryfall żadnej karty
+    z `booster` = true; wtedy brane są wszystkie karty dodatku."""
+    return cards["booster"] if cards["booster"].any() else pd.Series(True, index=cards.index)
+
+
 def pair_stats(cards: pd.DataFrame, pairs: list[str]) -> pd.DataFrame:
     """Statystyki uproszczonej puli dla każdej pary (common, z boosterów, bez lądów)."""
-    base = cards[cards["booster"] & (cards["rarity"] == "common") & ~cards["is_land"]]
+    base = cards[in_boosters(cards) & (cards["rarity"] == "common") & ~cards["is_land"]]
     rows = []
     for p in pairs:
-        pool = base[base["colors"].map(lambda cs: set(cs) <= set(p))]
+        mask = np.array([set(cs) <= set(p) for cs in base["colors"]], dtype=bool)
+        pool = base.loc[mask]
         rows.append({"set": cards["set"].iloc[0], "pair": p, **_pool_stats(pool)})
     return pd.DataFrame(rows)
 
@@ -86,7 +93,7 @@ def pair_stats(cards: pd.DataFrame, pairs: list[str]) -> pd.DataFrame:
 def b1_feature(cards: pd.DataFrame) -> float:
     """Cecha B1: udział commonowych stworzeń o koszcie 1–2 wśród wszystkich commonów
     (bez podstawowych lądów, które nie są kartami dodatku w sensie draftu)."""
-    com = cards[cards["booster"] & (cards["rarity"] == "common") & ~cards["is_basic"]]
+    com = cards[in_boosters(cards) & (cards["rarity"] == "common") & ~cards["is_basic"]]
     if com.empty:
         return np.nan
     return float((com["is_creature"] & com["cmc"].between(1, 2)).sum() / len(com))
